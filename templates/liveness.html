@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Liveness — CV Exam{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Détection de <span>Vivacité</span></h1>
+  <p>Anti-fraude : présenter une photo ne suffira pas. Seule une vraie personne peut se pointer.</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="panel">
+    <div class="panel-title">Flux de détection</div>
+    <img class="video-feed" src="/video/liveness" alt="Liveness">
+    <div style="margin-top:12px;">
+      <div id="status-bar" class="alert alert-info">En attente…</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="panel">
+      <div class="panel-title">Comment ça fonctionne ?</div>
+      <div style="font-size:.9rem;color:var(--dim);line-height:1.9;">
+        <div style="margin-bottom:8px;">
+          <strong style="color:var(--accent);">1. Détection de vivacité (Laplacien)</strong><br>
+          Le module calcule la variance du Laplacien de l'image. Une photo imprimée ou sur écran a une texture uniforme → variance faible → <span style="color:var(--red);">REFUSÉ</span>.
+        </div>
+        <div style="margin-bottom:8px;">
+          <strong style="color:var(--accent);">2. Geste de validation</strong><br>
+          La personne doit lever la main au-dessus de la mi-hauteur du cadre pour confirmer sa présence physique.
+        </div>
+        <div>
+          <strong style="color:var(--accent);">3. Combinaison</strong><br>
+          Les deux conditions doivent être vraies simultanément pour que la présence soit acceptée.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Indicateurs visuels</div>
+      <table>
+        <tr>
+          <td><div style="width:14px;height:14px;border-radius:3px;background:#00dc64;display:inline-block;"></div></td>
+          <td>Bordure verte</td>
+          <td style="color:var(--dim);">Visage humain réel</td>
+        </tr>
+        <tr>
+          <td><div style="width:14px;height:14px;border-radius:3px;background:#ff3a6e;display:inline-block;"></div></td>
+          <td>Bordure rouge</td>
+          <td style="color:var(--dim);">Photo/écran détecté</td>
+        </tr>
+        <tr>
+          <td><span>✋</span></td>
+          <td>Squelette main</td>
+          <td style="color:var(--dim);">MediaPipe Hand Tracking</td>
+        </tr>
+        <tr>
+          <td><span>✅</span></td>
+          <td>Vert + main</td>
+          <td style="color:var(--green);">Présence confirmée</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Seuil de vivacité</div>
+      <div style="font-family:var(--font-mono); font-size:.9rem; color:var(--dim);">
+        <p>Variance Laplacien ></p>
+        <p style="font-size:2rem; color:var(--accent); margin:8px 0;">80</p>
+        <p>= Présence humaine acceptée</p>
+        <p style="margin-top:8px; color:rgba(100,140,180,.6);">
+          Photo typique : ~10–40<br>
+          Visage réel : ~80–300+
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

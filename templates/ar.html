@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Réalité Augmentée — CV Exam{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Réalité <span>Augmentée</span></h1>
+  <p>Insertion de lunettes virtuelles en temps réel via FaceMesh 468 points</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="panel">
+    <div class="panel-title">Flux AR en direct</div>
+    <img class="video-feed" src="/video/ar" alt="AR Lunettes">
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="badge green">● MediaPipe FaceMesh</span>
+      <span class="badge" style="color:var(--accent2); border-color:rgba(123,47,255,.3); background:rgba(123,47,255,.1);">468 landmarks</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="panel">
+      <div class="panel-title">Principe technique</div>
+      <div style="font-size:.9rem;color:var(--dim);line-height:1.8;">
+        <p>1. <strong style="color:var(--text);">FaceMesh</strong> détecte 468 points du visage en 3D.</p>
+        <p>2. Les points <strong style="color:var(--accent);">#33, #133</strong> (œil gauche) et <strong style="color:var(--accent);">#362, #263</strong> (œil droit) sont extraits.</p>
+        <p>3. Une ellipse est tracée sur chaque œil, proportionnelle à la distance inter-oculaire.</p>
+        <p>4. L'angle de rotation est calculé pour s'adapter à l'inclinaison du visage.</p>
+        <p>5. Une transparence de 25% est appliquée pour simuler les verres.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Objets AR disponibles</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; padding:10px; background:rgba(0,201,255,.05); border-radius:6px; border:1px solid var(--border);">
+          <span style="font-size:1.8rem;">🕶️</span>
+          <div>
+            <div style="font-weight:600; color:var(--accent);">Lunettes</div>
+            <div style="font-size:.8rem; color:var(--dim);">Actuellement actif</div>
+          </div>
+          <span class="badge green" style="margin-left:auto;">ACTIF</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:10px; background:rgba(30,58,95,.2); border-radius:6px; border:1px solid rgba(30,58,95,.4);">
+          <span style="font-size:1.8rem;">😷</span>
+          <div>
+            <div style="font-weight:600; color:var(--dim);">Masque</div>
+            <div style="font-size:.8rem; color:var(--dim);">Extension possible</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:10px; background:rgba(30,58,95,.2); border-radius:6px; border:1px solid rgba(30,58,95,.4);">
+          <span style="font-size:1.8rem;">🎩</span>
+          <div>
+            <div style="font-weight:600; color:var(--dim);">Chapeau</div>
+            <div style="font-size:.8rem; color:var(--dim);">Extension possible</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

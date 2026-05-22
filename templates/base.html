@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CV Exam{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #07090f;
+  --bg2:     #0d1120;
+  --panel:   #111827;
+  --border:  #1e3a5f;
+  --accent:  #00c9ff;
+  --accent2: #7b2fff;
+  --green:   #00ffaa;
+  --red:     #ff3a6e;
+  --text:    #c8ddf5;
+  --dim:     #4a6080;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-ui:   'Rajdhani', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,100,255,.12), transparent),
+    repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(0,201,255,.02) 40px,rgba(0,201,255,.02) 41px),
+    repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(0,201,255,.02) 40px,rgba(0,201,255,.02) 41px);
+}
+
+/* NAV */
+nav {
+  display: flex; align-items: center; gap: 6px;
+  padding: 12px 24px;
+  background: rgba(7,9,15,.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-right: auto;
+  text-shadow: 0 0 12px var(--accent);
+}
+.nav-brand span { color: var(--accent2); }
+nav a {
+  color: var(--dim);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .85rem;
+  letter-spacing: 1px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  transition: all .2s;
+  text-transform: uppercase;
+}
+nav a:hover, nav a.active {
+  color: var(--accent);
+  background: rgba(0,201,255,.08);
+  border: 1px solid rgba(0,201,255,.25);
+}
+
+/* MAIN */
+main { padding: 28px; max-width: 1400px; margin: 0 auto; }
+
+/* PANEL */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.panel::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+}
+.panel-title {
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* VIDEO */
+.video-feed {
+  width: 100%; border-radius: 6px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+@media(max-width:900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+
+/* BUTTONS */
+.btn {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: .85rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  border-radius: 4px;
+  border: none; cursor: pointer;
+  transition: all .2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: #fff;
+}
+.btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { opacity: .85; }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* BADGE */
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(0,201,255,.1);
+  border: 1px solid rgba(0,201,255,.3);
+  color: var(--accent);
+}
+.badge.green { background: rgba(0,255,170,.1); border-color: rgba(0,255,170,.3); color: var(--green); }
+.badge.red   { background: rgba(255,58,110,.1); border-color: rgba(255,58,110,.3); color: var(--red); }
+
+/* TABLE */
+table { width:100%; border-collapse: collapse; font-size: .9rem; }
+th { font-family: var(--font-mono); font-size: .75rem; letter-spacing: 2px;
+     color: var(--dim); padding: 10px 12px; text-align:left;
+     border-bottom: 1px solid var(--border); text-transform:uppercase; }
+td { padding: 10px 12px; border-bottom: 1px solid rgba(30,58,95,.4); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(0,201,255,.04); }
+
+/* STAT CARD */
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 2.8rem;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(0,201,255,.4);
+}
+.stat-label { font-size: .8rem; color: var(--dim); letter-spacing: 2px; text-transform: uppercase; margin-top:4px; }
+
+/* ALERTS */
+.alert {
+  padding: 12px 16px; border-radius: 6px;
+  font-size: .9rem; margin: 10px 0;
+}
+.alert-success { background: rgba(0,255,170,.08); border: 1px solid rgba(0,255,170,.3); color: var(--green); }
+.alert-error   { background: rgba(255,58,110,.08); border: 1px solid rgba(255,58,110,.3); color: var(--red); }
+.alert-info    { background: rgba(0,201,255,.08); border: 1px solid rgba(0,201,255,.3); color: var(--accent); }
+
+/* INPUT */
+input[type=text] {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  width: 100%;
+  outline: none;
+  transition: border-color .2s;
+}
+input[type=text]:focus { border-color: var(--accent); }
+
+/* PAGE TITLE */
+.page-header { margin-bottom: 24px; }
+.page-header h1 {
+  font-size: 1.8rem; font-weight: 700; letter-spacing: 2px;
+  color: #fff;
+}
+.page-header h1 span { color: var(--accent); }
+.page-header p { color: var(--dim); font-size: .95rem; margin-top: 4px; }
+
+/* SEPARATOR */
+.sep { border:none; border-top:1px solid var(--border); margin:20px 0; }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+  <div class="nav-brand">CV<span>::</span>EXAM</div>
+  <a href="/" {% if request.path=='/' %}class="active"{% endif %}>Accueil</a>
+  <a href="/attendance" {% if request.path=='/attendance' %}class="active"{% endif %}>Pointage</a>
+  <a href="/count"      {% if request.path=='/count' %}class="active"{% endif %}>Comptage</a>
+  <a href="/ar"         {% if request.path=='/ar' %}class="active"{% endif %}>AR</a>
+  <a href="/liveness"   {% if request.path=='/liveness' %}class="active"{% endif %}>Liveness</a>
+  <a href="/register"   {% if request.path=='/register' %}class="active"{% endif %}>Enregistrer</a>
+</nav>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Computer Vision{% endblock %}
+{% block content %}
+<div class="page-header" style="text-align:center; padding:40px 0 20px;">
+  <h1 style="font-size:2.4rem; letter-spacing:4px;">SYSTÈME DE <span>VISION PAR ORDINATEUR</span></h1>
+  <p>Reconnaissance Faciale & Gestes | Flask + OpenCV + MediaPipe</p>
+</div>
+
+<div class="grid-2" style="max-width:900px; margin:0 auto; gap:16px;">
+
+  <a href="/attendance" style="text-decoration:none;">
+    <div class="panel" style="cursor:pointer; transition:transform .2s, border-color .2s;" onmouseenter="this.style.borderColor='var(--accent)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform=''">
+      <div style="font-size:2.5rem; margin-bottom:12px;">👤</div>
+      <div class="panel-title">Pointage</div>
+      <p style="color:var(--dim);font-size:.9rem;">Reconnaissance faciale + détection de main levée. Liste de présence en temps réel avec protection anti-spam.</p>
+    </div>
+  </a>
+
+  <a href="/count" style="text-decoration:none;">
+    <div class="panel" style="cursor:pointer; transition:transform .2s, border-color .2s;" onmouseenter="this.style.borderColor='var(--accent)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform=''">
+      <div style="font-size:2.5rem; margin-bottom:12px;">🔢</div>
+      <div class="panel-title">Comptage</div>
+      <p style="color:var(--dim);font-size:.9rem;">Détection et comptage du nombre d'étudiants présents dans la classe en temps réel.</p>
+    </div>
+  </a>
+
+  <a href="/ar" style="text-decoration:none;">
+    <div class="panel" style="cursor:pointer; transition:transform .2s, border-color .2s;" onmouseenter="this.style.borderColor='var(--accent2)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform=''">
+      <div style="font-size:2.5rem; margin-bottom:12px;">🕶️</div>
+      <div class="panel-title">Réalité Augmentée</div>
+      <p style="color:var(--dim);font-size:.9rem;">Insertion d'objets AR sur le visage (lunettes virtuelles) via FaceMesh 468 points.</p>
+    </div>
+  </a>
+
+  <a href="/liveness" style="text-decoration:none;">
+    <div class="panel" style="cursor:pointer; transition:transform .2s, border-color .2s;" onmouseenter="this.style.borderColor='var(--red)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform=''">
+      <div style="font-size:2.5rem; margin-bottom:12px;">🛡️</div>
+      <div class="panel-title">Liveness Detection</div>
+      <p style="color:var(--dim);font-size:.9rem;">Détecte les tentatives de fraude avec photo. Autorise uniquement les présences humaines réelles.</p>
+    </div>
+  </a>
+
+</div>
+
+<div style="text-align:center; margin-top:32px;">
+  <a href="/register" class="btn btn-primary">+ Enregistrer un étudiant</a>
+</div>
+{% endblock %}

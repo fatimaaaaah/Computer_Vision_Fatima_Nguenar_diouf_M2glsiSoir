@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Comptage — CV Exam{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Interface de <span>Comptage</span></h1>
+  <p>Nombre d'étudiants détectés en classe en temps réel</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="panel">
+    <div class="panel-title">Flux caméra</div>
+    <img class="video-feed" src="/video/count" alt="Comptage">
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="stat-card" style="padding:40px 20px;">
+      <div class="stat-num" id="live-count" style="font-size:5rem;">0</div>
+      <div class="stat-label">Étudiants en classe</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Historique (dernière minute)</div>
+      <button class="btn btn-danger" onclick="resetHistory()">
+  Réinitialiser historique
+</button>
+      <canvas id="chart" height="120" style="width:100%;display:block;"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Statistiques de session</div>
+      <table>
+        <tr><td style="color:var(--dim);">Max détecté</td><td id="s-max" style="font-family:var(--font-mono);color:var(--accent);">0</td></tr>
+        <tr><td style="color:var(--dim);">Moyenne</td>   <td id="s-avg" style="font-family:var(--font-mono);color:var(--accent);">0</td></tr>
+        <tr><td style="color:var(--dim);">Actuellement</td><td id="s-cur" style="font-family:var(--font-mono);color:var(--green);">0</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const history = [];
+const MAX_PTS = 60;
+let maxVal = 0;
+
+async function fetchCount() {
+  const res = await fetch('/api/count');
+  const {count} = await res.json();
+  document.getElementById('live-count').textContent = count;
+  document.getElementById('s-cur').textContent = count;
+  history.push(count);
+  if (history.length > MAX_PTS) history.shift();
+  maxVal = Math.max(maxVal, count);
+  document.getElementById('s-max').textContent = maxVal;
+  const avg = history.reduce((a,b)=>a+b,0)/history.length;
+  document.getElementById('s-avg').textContent = avg.toFixed(1);
+  drawChart();
+}
+
+function drawChart() {
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const max = Math.max(...history, 1);
+  const step = W / MAX_PTS;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(30,58,95,.4)'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y = H - (i/4)*H;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  // Line
+  ctx.strokeStyle='#00c9ff'; ctx.lineWidth=2;
+  ctx.shadowBlur=8; ctx.shadowColor='#00c9ff';
+  ctx.beginPath();
+  history.forEach((v,i)=>{
+    const x=i*step, y=H-(v/max)*(H-10)-5;
+    i===0? ctx.moveTo(x,y): ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Fill
+  ctx.shadowBlur=0;
+  ctx.lineTo(history.length*step,H); ctx.lineTo(0,H);
+  ctx.fillStyle='rgba(0,201,255,.07)'; ctx.fill();
+}
+
+function resetHistory(){
+
+  history.length = 0
+
+  maxVal = 0
+
+  document.getElementById('s-max').textContent = 0
+  document.getElementById('s-avg').textContent = 0
+
+  drawChart()
+}
+
+setInterval(fetchCount, 1000);
+fetchCount();
+</script>
+{% endblock %}

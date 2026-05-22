@@ -1,0 +1,262 @@
+{% extends "base.html" %} {% block title %}Pointage — CV Exam{% endblock %} {%
+block content %}
+<div class="page-header">
+  <h1>Interface de <span>Pointage</span></h1>
+  <p>
+    Levez la main devant la caméra pour valider votre présence • Délai anti-spam
+    : 10s
+  </p>
+</div>
+
+<div class="grid-2" style="align-items: start">
+  <!-- VIDÉO -->
+  <div>
+    <div class="panel">
+      <div class="panel-title">Flux caméra en direct</div>
+      <img class="video-feed" src="/video/attendance" alt="Flux caméra" />
+      <div
+        style="
+          margin-top: 12px;
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+        "
+      >
+        <span class="badge green" id="live-badge">● LIVE</span>
+        <span
+          style="
+            color: var(--dim);
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+          "
+        >
+          Étudiants détectés : <span id="det-count">—</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Légende -->
+    <div class="panel" style="margin-top: 16px">
+      <div class="panel-title">Légende</div>
+      <div
+        style="
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          font-size: 0.9rem;
+        "
+      >
+        <div style="display: flex; gap: 10px; align-items: center">
+          <div
+            style="
+              width: 14px;
+              height: 14px;
+              border-radius: 3px;
+              background: #00dc64;
+            "
+          ></div>
+          <span>Étudiant reconnu</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center">
+          <div
+            style="
+              width: 14px;
+              height: 14px;
+              border-radius: 3px;
+              background: #ff3a6e;
+            "
+          ></div>
+          <span>Visage inconnu</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center">
+          <span style="font-size: 1.1rem">✋</span>
+          <span>Main levée = validation de présence</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center">
+          <span style="font-size: 1.1rem">⚠️</span>
+          <span>Photo détectée = accès refusé</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTE DE PRÉSENCE -->
+  <div>
+    <div class="panel" style="min-height: 400px">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 16px;
+        "
+      >
+        <div class="panel-title" style="margin-bottom: 0">
+          Liste de présence
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <span class="badge" id="count-badge">0 présent(s)</span>
+
+          <button class="btn btn-danger" onclick="resetAttendance()">
+            Réinitialiser
+          </button>
+
+          <button class="btn btn-danger" onclick="deleteAllStudents()">
+            Supprimer étudiants
+          </button>
+        </div>
+      </div>
+
+      <div id="alert-area"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Étudiant</th>
+            <th>Heure</th>
+            <th>Statut</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body">
+          <tr>
+            <td
+              colspan="4"
+              style="text-align: center; color: var(--dim); padding: 30px"
+            >
+              Aucune présence enregistrée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-2" style="margin-top: 16px; gap: 12px">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-present">0</div>
+        <div class="stat-label">Présents</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total" style="color: var(--accent2)">
+          —
+        </div>
+        <div class="stat-label">Enregistrés</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let prevAttendance = {};
+
+  async function fetchAttendance() {
+    const res = await fetch("/api/attendance");
+    const data = await res.json();
+    const tbody = document.getElementById("attendance-body");
+    const keys = Object.keys(data);
+
+    // Detect new entries
+    for (const name of keys) {
+      if (!prevAttendance[name]) {
+        showAlert(
+          `✅ ${name} — présence enregistrée à ${data[name]}`,
+          "success",
+        );
+      }
+    }
+    prevAttendance = { ...data };
+
+    document.getElementById("count-badge").textContent =
+      `${keys.length} présent(s)`;
+    document.getElementById("stat-present").textContent = keys.length;
+
+    if (keys.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:30px;">Aucune présence enregistrée</td></tr>';
+      return;
+    }
+    tbody.innerHTML = keys
+      .map(
+        (name, i) => `
+    <tr>
+      <td style="color:var(--dim);font-family:var(--font-mono)">${String(i + 1).padStart(2, "0")}</td>
+      <td style="font-weight:600;">${name}</td>
+      <td style="font-family:var(--font-mono);color:var(--accent)">${data[name]}</td>
+      <td><span class="badge green">✓ Présent</span></td>
+
+<td>
+  <button onclick="deleteStudent('${name}')"
+    style="
+      background:#ff3a6e;
+      border:none;
+      padding:6px 10px;
+      border-radius:8px;
+      color:white;
+      cursor:pointer;
+    ">
+    Supprimer
+  </button>
+</td>
+    </tr>`,
+      )
+      .join("");
+  }
+
+  async function fetchTotal() {
+    const res = await fetch("/api/students");
+    const data = await res.json();
+    document.getElementById("stat-total").textContent = data.length;
+  }
+
+  async function resetAttendance() {
+    if (!confirm("Réinitialiser la liste de présence ?")) return;
+    await fetch("/api/reset", { method: "POST" });
+    prevAttendance = {};
+    showAlert("Liste réinitialisée.", "info");
+  }
+
+  async function deleteAllStudents(){
+
+  if(!confirm("Supprimer tous les étudiants ?"))
+    return
+
+  await fetch('/api/delete_all_students', {
+    method:'POST'
+  })
+
+  showAlert("Tous les étudiants supprimés", "info")
+
+  fetchTotal()
+}
+
+async function deleteStudent(name){
+
+  if(!confirm("Supprimer " + name + " ?"))
+    return
+
+  await fetch('/api/delete_student/' + name, {
+    method:'POST'
+  })
+
+  showAlert(name + " supprimé", "info")
+
+  fetchTotal()
+}
+
+  let alertTimer;
+  function showAlert(msg, type = "info") {
+    const el = document.getElementById("alert-area");
+    el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(() => (el.innerHTML = ""), 4000);
+  }
+
+  setInterval(fetchAttendance, 1500);
+  setInterval(fetchTotal, 5000);
+  fetchAttendance();
+  fetchTotal();
+</script>
+{% endblock %}
